@@ -38,24 +38,26 @@ def test_get_apartments_cost():
     assert manager.get_apartment_costs('apart-polanka', 2024 , 2)==0.0
     assert manager.get_apartment_costs('apart-polanka', 2025, 1)==910.0
     
-def test_rozliczenie():
+    
+def test_create_apartment_settlement():
     parameters = Parameters()
     manager = Manager(parameters)
-    settlement_bills=manager.test_rozliczen('apart-polanka',2025,1)
-    
-    assert settlement_bills is not None
-    assert settlement_bills.apartment_key == 'apart-polanka'
-    assert settlement_bills.settlement_year == 2025
-    assert settlement_bills.settlement_month ==1
-    assert settlement_bills.amount_pln==910.0
-    assert settlement_bills<0.0
-    
-    settlement_nobills= manager.test_rozliczen('apart-polanka',2024,2)
-    
-    assert settlement_nobills is not None
-    assert settlement_nobills.month == 2
-    assert settlement_nobills.balance == 0.0
-    
-    settlement_invalid = manager.create_apartment_settlement('Fake', 2025, 1)
-    
-    assert settlement_invalid is None
+
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1) is not None
+
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1).apartment == 'apart-polanka'
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1).year == 2025
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1).month == 1
+
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1).total_bills_pln == 910.0
+
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1).total_due_pln == -910.0
+    assert manager.create_apartment_settlement('apart-polanka', 2025, 1).total_due_pln < 0.0
+
+    assert manager.create_apartment_settlement('apart-polanka', 2024, 2) is not None
+    assert manager.create_apartment_settlement('apart-polanka', 2024, 2).month == 2
+
+    assert manager.create_apartment_settlement('apart-polanka', 2024, 2).total_bills_pln == 0.0
+    assert manager.create_apartment_settlement('apart-polanka', 2024, 2).total_due_pln == 0.0
+
+    assert manager.create_apartment_settlement('Fake', 2025, 1) is None

@@ -53,10 +53,11 @@ class Manager:
         transfers_sum = 0.0
         calculated_balance = transfers_sum - costs
         
-    
         return ApartmentSettlement(
-            apartment_key=apartment_key,
+            apartment=apartment_key,        
             year=year,
             month=month,
-            balance=calculated_balance
+            total_rent_pln=0.0,              
+            total_bills_pln=costs,           
+            total_due_pln=calculated_balance 
         )
