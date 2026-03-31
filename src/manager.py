@@ -1,5 +1,5 @@
 from src.models import Apartment, Bill, Parameters, Tenant, Transfer
-
+from src.models import ApartmentSettlement
 
 class Manager:
     def __init__(self, parameters: Parameters):
@@ -24,12 +24,39 @@ class Manager:
                 return False
         return True
     
-    def get_apartment_costs(self,apartment_key, year, month):
+    def get_apartment_costs(self,apartment_key, year=None, month=None):
             if apartment_key not in self.apartments:
                 return None
+            if month is not None and not (1 <= month <=12):
+                raise ValueError(f"Nieprawdiłowy miesiąc: {month} Miesiąc musi być z przedziału 1-12")
             total_costs=0.0
             
             for bill in self.bills:
-                if bill.apartment==apartment_key and bill.settlement_year==year and bill.settlement_month==month:
+                if bill.apartment==apartment_key and (bill.settlement_year==year or year is None) and (bill.settlement_month==month or month is None):
                     total_costs+=bill.amount_pln
             return total_costs
+        
+
+
+    def create_apartment_settlement(self, apartment_key: str, year: int, month: int):
+        if apartment_key not in self.apartments:
+            return None
+            
+   
+        costs = self.get_apartment_costs(apartment_key, year, month)
+        
+      
+        if costs is None:
+            return None
+            
+       
+        transfers_sum = 0.0
+        calculated_balance = transfers_sum - costs
+        
+    
+        return ApartmentSettlement(
+            apartment_key=apartment_key,
+            year=year,
+            month=month,
+            balance=calculated_balance
+        )

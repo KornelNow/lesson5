@@ -37,3 +37,25 @@ def test_get_apartments_cost():
     assert manager.get_apartment_costs('Fake', 2025, 1) is None
     assert manager.get_apartment_costs('apart-polanka', 2024 , 2)==0.0
     assert manager.get_apartment_costs('apart-polanka', 2025, 1)==910.0
+    
+def test_rozliczenie():
+    parameters = Parameters()
+    manager = Manager(parameters)
+    settlement_bills=manager.test_rozliczen('apart-polanka',2025,1)
+    
+    assert settlement_bills is not None
+    assert settlement_bills.apartment_key == 'apart-polanka'
+    assert settlement_bills.settlement_year == 2025
+    assert settlement_bills.settlement_month ==1
+    assert settlement_bills.amount_pln==910.0
+    assert settlement_bills<0.0
+    
+    settlement_nobills= manager.test_rozliczen('apart-polanka',2024,2)
+    
+    assert settlement_nobills is not None
+    assert settlement_nobills.month == 2
+    assert settlement_nobills.balance == 0.0
+    
+    settlement_invalid = manager.create_apartment_settlement('Fake', 2025, 1)
+    
+    assert settlement_invalid is None
